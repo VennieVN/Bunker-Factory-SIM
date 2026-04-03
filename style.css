@@ -1,0 +1,327 @@
+:root {
+  --bg-color: #0b0c10;
+  --panel-bg: rgba(31, 40, 51, 0.7);
+  --text-main: #c5c6c7;
+  --accent: #66fcf1;
+  --accent-dim: #45a29e;
+  --danger: #ff4c4c;
+  --danger-dim: #b33939;
+  --success: #39ff14;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--bg-color);
+  font-family: 'Inter', sans-serif;
+  color: var(--text-main);
+  background-image: radial-gradient(circle at center, #1a1c23 0%, #0b0c10 100%);
+}
+
+.glass-panel {
+  background: rgba(18, 22, 28, 0.85); /* Darkened for higher contrast */
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(102, 252, 241, 0.25);
+  border-radius: 12px;
+  padding: 20px;
+  position: absolute;
+  z-index: 100;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.8), inset 0 0 15px rgba(102, 252, 241, 0.05); /* Added inner glow */
+}
+
+.hud { top: 20px; left: 20px; width: 250px; }
+.controls { bottom: 20px; left: 20px; width: 250px; }
+.hud h2, .controls h2 { margin-top: 0; color: var(--accent); font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; }
+
+.stat { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 600; }
+.stat .value { color: var(--accent); }
+
+.controls label { display: block; margin-bottom: 15px; font-size: 0.9rem; font-weight: 600; }
+.controls input[type=range] { width: 100%; margin-top: 5px; accent-color: var(--accent); cursor: pointer; }
+
+/* 3D Scene */
+.scene {
+  perspective: 1200px;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.bunker {
+  width: 800px;
+  height: 200px;
+  position: relative;
+  transform-style: preserve-3d;
+  /* Isometric rotation */
+  transform: rotateX(55deg) rotateZ(-45deg);
+  box-shadow: 0 0 50px rgba(102,252,241,0.1);
+}
+
+/* Conveyor Belt */
+.conveyor-belt {
+  width: 100%;
+  height: 100%;
+  background: #111;
+  position: relative;
+  border: 4px solid #222;
+  border-radius: 10px;
+  overflow: visible;
+  box-shadow: inset 0 0 20px #000;
+}
+
+.track {
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #1a1d24,
+    #1a1d24 20px,
+    #22262e 20px,
+    #22262e 40px
+  );
+  animation: beltMove 2s linear infinite;
+}
+
+@keyframes beltMove {
+  from { background-position: 0 0; }
+  to { background-position: 40px 0; }
+}
+
+/* Repair Belt */
+.repair-belt {
+  position: absolute;
+  top: 130px; 
+  left: 200px;
+  width: 260px;
+  height: 60px;
+  background: #111;
+  border: 4px solid #222;
+  border-radius: 10px;
+  box-shadow: inset 0 0 20px #000;
+}
+.repair-belt .track {
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    -90deg,
+    #1a1d24, #1a1d24 20px, #22262e 20px, #22262e 40px
+  );
+  animation: beltMoveReverse 2s linear infinite reverse;
+}
+@keyframes beltMoveReverse {
+  from { background-position: 0 0; }
+  to { background-position: -40px 0; }
+}
+
+/* Station B */
+.station {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  width: 120px;
+  height: 240px;
+  background: rgba(30, 40, 50, 0.8);
+  border: 2px solid var(--accent-dim);
+  border-radius: 8px;
+  transform: translateZ(50px);
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.station::before {
+  content: "QA STATION B";
+  position: absolute;
+  top: -30px;
+  color: var(--accent);
+  font-weight: 800;
+  transform: rotateX(-90deg);
+  transform-origin: bottom;
+  text-shadow: 0 0 5px var(--accent);
+}
+
+.scanner-arm {
+  width: 80%;
+  height: 20px;
+  background: #333;
+  border-bottom: 2px solid var(--accent);
+  position: absolute;
+  top: 20px;
+}
+
+.laser {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  width: 100%;
+  height: 0;
+  background: linear-gradient(to bottom, transparent, rgba(102,252,241,0.8));
+  border-bottom: 2px solid var(--accent);
+  opacity: 0;
+  transition: opacity 0.2s;
+  box-shadow: 0 0 20px var(--accent);
+}
+
+.laser.active { opacity: 1; animation: scan 0.25s infinite alternate ease-in-out; }
+@keyframes scan {
+  from { height: 10px; box-shadow: 0 0 30px rgba(102,252,241,0.5); }
+  to { height: 150px; box-shadow: 0 0 50px rgba(102,252,241,1); }
+}
+.laser.fail { 
+  background: linear-gradient(to bottom, transparent, rgba(255,76,76,0.9)); 
+  border-bottom-color: var(--danger); 
+  box-shadow: 0 0 40px var(--danger); 
+}
+
+/* Repair Station */
+.repair-station {
+  position: absolute;
+  top: 100px;
+  left: 280px; 
+  width: 40px;
+  height: 80px;
+  background: rgba(50, 40, 30, 0.8);
+  border: 2px solid #ffaa00;
+  border-radius: 8px;
+  transform: translateZ(50px);
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.repair-station::before {
+  content: "AI REPAIR";
+  position: absolute;
+  top: -20px;
+  color: #ffaa00;
+  font-size: 0.8rem;
+  font-weight: 800;
+  transform: rotateX(-90deg);
+  transform-origin: bottom;
+  text-shadow: 0 0 5px #ffaa00;
+}
+.welder-arm {
+  position: absolute;
+  top: -10px;
+  width: 6px;
+  height: 30px;
+  background: #777;
+  border-radius: 3px;
+  transform-origin: top center;
+  transition: transform 0.3s;
+}
+.welder-arm.active {
+  animation: weld 0.2s infinite alternate;
+}
+@keyframes weld {
+  0% { transform: rotate(15deg) translateZ(20px); box-shadow: 0 0 10px #fff; }
+  100% { transform: rotate(-15deg) translateZ(20px); box-shadow: 0 0 20px #00eaff, inset 0 0 10px #fff; }
+}
+.sparks {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0;
+}
+.welder-arm.active .sparks {
+  animation: sparkShower 0.5s infinite;
+}
+@keyframes sparkShower {
+  0% { opacity: 1; transform: translate(0, 0) scale(1.5); }
+  100% { opacity: 0; transform: translate(10px, 20px) scale(0); }
+}
+
+/* Items moving on belt */
+.item-container {
+  position: absolute;
+  top: 50%;
+  left: -50px;
+  width: 60px;
+  height: 60px;
+  margin-top: -30px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.robotic-carrier {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%) translateZ(40px);
+  width: 30px;
+  height: 30px;
+  background: #444;
+  border-radius: 5px;
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 10px var(--accent-dim);
+}
+.robotic-carrier::after {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  width: 2px;
+  height: 20px;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
+
+.part {
+  width: 100%;
+  height: 100%;
+  background: #555;
+  border-radius: 5px;
+  position: relative;
+  transform: translateZ(20px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.8rem;
+  color: #fff;
+  border: 2px solid #777;
+  transition: all 0.3s;
+}
+
+/* Specific Items */
+.part.chip { background: #1a1a1a; border-color: #ffd700; color: #ffd700; }
+.part.heatsink { background: #8892b0; border-color: #ccd6f6; border-radius: 0; }
+.part.monitor { background: #0a192f; border-color: #64ffda; width: 80px; height: 50px; margin-left:-10px; }
+
+/* Defects */
+.part.defective { background: #331a1a !important; border-color: var(--danger) !important; color: var(--danger) !important; animation: shake 0.5s infinite; }
+.part.chip.defective::after { content: '🔥'; position: absolute; top: -15px; font-size: 1.5rem; animation: smoke 1s infinite; }
+.part.monitor.defective::before { content: ''; position: absolute; width:100%; height:100%; top:0; left:0; background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.5) 42%, transparent 45%); mix-blend-mode: overlay; pointer-events: none; }
+.part.heatsink.defective { border-style: dashed !important; transform: translateZ(20px) skewX(10deg); }
+
+@keyframes shake {
+  0% { transform: translateZ(20px) translateX(0); }
+  25% { transform: translateZ(20px) translateX(-2px); }
+  50% { transform: translateZ(20px) translateX(2px); }
+  75% { transform: translateZ(20px) translateX(-2px); }
+  100% { transform: translateZ(20px) translateX(0); }
+}
+
+@keyframes smoke {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-20px) scale(1.5); }
+}
+
+/* Status Icons floating */
+.status-icon {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%) translateZ(60px);
+  font-size: 2rem;
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.status-icon.show { opacity: 1; transform: translateX(-50%) translateZ(60px) translateY(-20px); }

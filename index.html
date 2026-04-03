@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bunker Factory Simulation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Dashboard HUD -->
+  <div class="hud glass-panel">
+    <h2>Factory Overview</h2>
+    <div class="stat"><span class="label">Total Spawned:</span> <span id="stat-total" class="value">0</span></div>
+    <div class="stat"><span class="label">Total Passed:</span> <span id="stat-passed" class="value">0</span></div>
+    <div class="stat"><span class="label">Active Defects:</span> <span id="stat-failed" class="value">0</span></div>
+    <div class="stat"><span class="label">Items Repaired:</span> <span id="stat-repaired" class="value" style="color:#ffaa00;">0</span></div>
+    <div class="stat"><span class="label">Yield Rate:</span> <span id="stat-yield" class="value">100%</span></div>
+  </div>
+
+  <!-- Control Panel -->
+  <div class="controls glass-panel">
+    <h2>Simulation Controls</h2>
+    <label>Belt Speed: <span id="val-speed">Normal</span>
+      <input type="range" id="ctrl-speed" min="1" max="5" value="3">
+    </label>
+    <label>Spawn Rate: <span id="val-spawn">Normal</span>
+      <input type="range" id="ctrl-spawn" min="1" max="5" value="3">
+    </label>
+    <label>Defect Probability: <span id="val-defect">20%</span>
+      <input type="range" id="ctrl-defect" min="0" max="100" value="20">
+    </label>
+  </div>
+
+  <!-- 3D Environment -->
+  <div class="scene">
+    <div class="bunker">
+      <div class="conveyor-belt">
+        <div class="track"></div>
+        <!-- Items will be injected here via JavaScript -->
+      </div>
+      
+      <!-- Sub-belt for repairs -->
+      <div class="repair-belt">
+        <div class="track"></div>
+      </div>
+      
+      <!-- Verification Station B -->
+      <div class="station" id="station-b">
+        <div class="scanner-arm">
+          <div class="laser" id="laser"></div>
+        </div>
+      </div>
+      
+      <!-- Repair Station -->
+      <div class="repair-station" id="station-repair">
+        <div class="welder-arm">
+          <div class="sparks"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
