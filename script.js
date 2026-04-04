@@ -104,7 +104,7 @@ function finishScan(item) {
     item.icon.innerText = '❌';
     item.icon.style.textShadow = '0 0 10px var(--danger)';
     item.icon.classList.add('show');
-    item.state = 'repair_y1'; 
+    item.state = 'repair_forward'; 
   } else {
     stats.passed++;
     item.icon.innerText = '✅';
@@ -151,23 +151,26 @@ function gameLoop(time) {
   const speed = 800 / travelSpeed; // px per ms
   const moveAmt = speed * safeDt;
 
-  // --- Main Belt Collision Group ---
   // Elements on y=0 moving right, plus merging items at x=200
-  const mainLine = items.filter(i => ['main', 'scanning', 'repair_y2'].includes(i.state))
+  const mainLine = items.filter(i => ['main', 'scanning', 'repair_forward', 'repair_y2'].includes(i.state))
                         .sort((a, b) => b.x - a.x);
   
   for (let i = 0; i < mainLine.length; i++) {
     const item = mainLine[i];
     const ahead = i > 0 ? mainLine[i-1] : null;
     
-    if (item.state === 'main') {
+    if (item.state === 'main' || item.state === 'repair_forward') {
       let max_x = CONVEYOR_LENGTH + 200;
       if (ahead) {
         max_x = Math.min(max_x, ahead.x - ITEM_SPACING);
       }
       
-      if (!item.scanned) {
+      if (item.state === 'main' && !item.scanned) {
         max_x = Math.min(max_x, SCAN_X);
+      }
+
+      if (item.state === 'repair_forward') {
+        max_x = Math.min(max_x, 520);
       }
 
       // Priority Yield: Force a gap for items waiting to merge into the main line
@@ -182,11 +185,16 @@ function gameLoop(time) {
         new_x = Math.max(item.x, max_x);
         
         // Ensure repair queue has space before initiating another scan
-        const repairQueueBlocked = items.some(r => ['repair_y1', 'repair_x1'].includes(r.state) && r.x > SCAN_X - 60);
+        const repairQueueBlocked = items.some(r => ['repair_forward', 'repair_y1', 'repair_x1'].includes(r.state) && r.x > SCAN_X - 60);
         
         // Check if we hit the scan position and we're ready for it
-        if (new_x === SCAN_X && !item.scanned && !scannerBusy && !repairQueueBlocked) {
+        if (item.state === 'main' && new_x === SCAN_X && !item.scanned && !scannerBusy && !repairQueueBlocked) {
           startScan(item);
+        } else if (item.state === 'repair_forward' && new_x === 520) {
+          const dropZoneClear = !items.some(r => ['repair_y1', 'repair_x1'].includes(r.state) && r.x >= 520 - 10);
+          if (dropZoneClear) {
+            item.state = 'repair_y1';
+          }
         }
       }
       item.x = new_x;
@@ -217,13 +225,13 @@ function gameLoop(time) {
     }
 
     if (item.state === 'repair_x1') {
-      let target_x = Math.max(min_x, 300);
+      let target_x = Math.max(min_x, 420);
       let new_x = item.x - moveAmt;
       if (new_x <= target_x) {
         // Prevent snapping back if it was already past target_x implicitly
         new_x = Math.min(item.x, target_x);
-        // Proceed to repair if not busy AND there isn't an item queued slightly ahead of 300 obstructing us
-        if (new_x === 300 && !repairBusy && (ahead === null || ahead.x < 300 - REPAIR_SPACING)) {
+        // Proceed to repair if not busy AND there isn't an item queued slightly ahead of 420 obstructing us
+        if (new_x === 420 && !repairBusy && (ahead === null || ahead.x < 420 - REPAIR_SPACING)) {
           startRepair(item);
         }
       }
@@ -263,8 +271,8 @@ function gameLoop(time) {
   items.forEach(item => {
     if (item.state === 'repair_y1') {
       item.y += moveAmt;
-      if (item.y >= 60) {
-        item.y = 60;
+      if (item.y >= 100) {
+        item.y = 100;
         item.state = 'repair_x1';
       }
     } else if (item.state === 'repair_y2') {
